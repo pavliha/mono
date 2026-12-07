@@ -60,10 +60,6 @@ namespace System.Windows.Forms.Theming.Default
 
 		private StringFormat defaultFormatting;
 		private StringFormat centeredFormatting;
-		static readonly Color FlatTabStrip = Color.FromArgb (38, 38, 38);
-		static readonly Color FlatTab = Color.FromArgb (52, 52, 52);
-		static readonly Color FlatSelectedTab = Color.FromArgb (84, 84, 84);
-		static readonly Color FlatTabText = Color.FromArgb (235, 235, 235);
 
 		private Rectangle borderThickness;
 
@@ -330,7 +326,7 @@ namespace System.Windows.Forms.Theming.Default
 		protected virtual void DrawBackground (Graphics dc, Rectangle area, TabControl tab)
 		{
 			bool flat = tab.Appearance == TabAppearance.Normal && (tab.Alignment == TabAlignment.Top || tab.Alignment == TabAlignment.Bottom);
-			dc.FillRectangle (flat ? ResPool.GetSolidBrush (FlatTabStrip) : SystemBrushes.Control, area);
+			dc.FillRectangle (flat ? ResPool.GetSolidBrush (ThemeWin32Classic.FlatTabStrip) : SystemBrushes.Control, area);
 			Rectangle panel_rect = GetTabPanelRect (tab);
 
 			if (tab.Appearance == TabAppearance.Normal && !flat) {
@@ -345,7 +341,7 @@ namespace System.Windows.Forms.Theming.Default
 			int res = bounds.Width;
 
 			bool flat = tab.Appearance == TabAppearance.Normal && (tab.Alignment == TabAlignment.Top || tab.Alignment == TabAlignment.Bottom);
-			dc.FillRectangle (ResPool.GetSolidBrush (flat ? (is_selected ? FlatSelectedTab : FlatTab) : tab.BackColor), bounds);
+			dc.FillRectangle (ResPool.GetSolidBrush (flat ? (is_selected ? ThemeWin32Classic.FlatSelectedTab : ThemeWin32Classic.FlatTab) : tab.BackColor), bounds);
 
 			if (tab.Appearance == TabAppearance.Buttons || tab.Appearance == TabAppearance.FlatButtons) {
 				// Separators
@@ -368,7 +364,7 @@ namespace System.Windows.Forms.Theming.Default
 
 
 			} else if (flat) {
-				dc.DrawLine (ResPool.GetPen (FlatTabStrip), bounds.Right - 1, bounds.Top, bounds.Right - 1, bounds.Bottom);
+				dc.DrawLine (ResPool.GetPen (ThemeWin32Classic.FlatTabStrip), bounds.Right - 1, bounds.Top, bounds.Right - 1, bounds.Bottom);
 			} else {
 				CPColor cpcolor = ResPool.GetCPColor (tab.BackColor);
 
@@ -485,7 +481,7 @@ namespace System.Windows.Forms.Theming.Default
 						str_rect.Width -= tab.ImageList.ImageSize.Width + 2;
 					}
 					dc.DrawString (page.Text, tab.Font,
-						flat ? ResPool.GetSolidBrush (FlatTabText) : SystemBrushes.ControlText,
+						flat ? ResPool.GetSolidBrush (ThemeWin32Classic.FlatTabText) : SystemBrushes.ControlText,
 						str_rect, 
 						tab.SizeMode == TabSizeMode.Fixed ? defaultFormatting : centeredFormatting);
 

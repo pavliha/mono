@@ -4601,13 +4601,33 @@ namespace System.Windows.Forms
 		#endregion	// RadioButton
 
 		#region ScrollBar
-		static readonly Color FlatTrack = Color.FromArgb (46, 46, 46);
-		static readonly Color FlatTrackPressed = Color.FromArgb (58, 58, 58);
-		static readonly Color FlatButton = Color.FromArgb (72, 72, 72);
-		static readonly Color FlatButtonPressed = Color.FromArgb (96, 96, 96);
-		static readonly Color FlatThumb = Color.FromArgb (120, 120, 120);
-		static readonly Color FlatGlyph = Color.FromArgb (220, 220, 220);
-		static readonly Color FlatGlyphInactive = Color.FromArgb (120, 120, 120);
+		internal static Color FlatTrack, FlatTrackPressed, FlatButton, FlatButtonPressed, FlatThumb, FlatGlyph,
+			FlatGlyphInactive, FlatTabStrip, FlatTab, FlatSelectedTab, FlatTabText;
+
+		static ThemeWin32Classic ()
+		{
+			SetFlatPalette (Color.FromArgb (38, 39, 40), Color.White);
+		}
+
+		internal static void SetFlatPalette (Color back, Color text)
+		{
+			Color Mix (float t) => Color.FromArgb (
+				(int) (back.R + (text.R - back.R) * t),
+				(int) (back.G + (text.G - back.G) * t),
+				(int) (back.B + (text.B - back.B) * t));
+
+			FlatTabStrip = Mix (0f);
+			FlatTrack = Mix (0.04f);
+			FlatTab = Mix (0.065f);
+			FlatTrackPressed = Mix (0.09f);
+			FlatButton = Mix (0.16f);
+			FlatSelectedTab = Mix (0.21f);
+			FlatButtonPressed = Mix (0.27f);
+			FlatThumb = Mix (0.38f);
+			FlatGlyphInactive = Mix (0.38f);
+			FlatGlyph = Mix (0.84f);
+			FlatTabText = Mix (0.91f);
+		}
 
 		public override void DrawScrollBar (Graphics dc, Rectangle clip, ScrollBar bar)
 		{
@@ -5625,7 +5645,7 @@ namespace System.Windows.Forms
 		}
 		protected virtual ITrackBarTickPainter GetTrackBarTickPainter (Graphics g)
 		{
-			return new TrackBarTickPainter (g, ResPool.GetPen (pen_ticks_color));
+			return new TrackBarTickPainter (g, ResPool.GetPen (FlatThumb));
 		}
 		#endregion
 
@@ -5711,13 +5731,13 @@ namespace System.Windows.Forms
 		#region Track
 		protected virtual void TrackBarDrawVerticalTrack (Graphics dc, Rectangle thumb_area, Point channel_startpoint, Rectangle clippingArea)
 		{
-			dc.FillRectangle (SystemBrushes.ControlDark, channel_startpoint.X, channel_startpoint.Y,
+			dc.FillRectangle (ResPool.GetSolidBrush (FlatThumb), channel_startpoint.X, channel_startpoint.Y,
 				1, thumb_area.Height);
 
-			dc.FillRectangle (SystemBrushes.ControlDarkDark, channel_startpoint.X + 1, channel_startpoint.Y,
+			dc.FillRectangle (ResPool.GetSolidBrush (FlatThumb), channel_startpoint.X + 1, channel_startpoint.Y,
 				1, thumb_area.Height);
 
-			dc.FillRectangle (SystemBrushes.ControlLight, channel_startpoint.X + 3, channel_startpoint.Y,
+			dc.FillRectangle (ResPool.GetSolidBrush (FlatThumb), channel_startpoint.X + 3, channel_startpoint.Y,
 				1, thumb_area.Height);
 		}
 		#endregion
@@ -5725,16 +5745,16 @@ namespace System.Windows.Forms
 		#region Thumb
 		protected virtual void TrackBarDrawVerticalThumbRight (Graphics dc, Rectangle thumb_pos, Brush br_thumb, Rectangle clippingArea, TrackBar trackBar)
 		{
-			Pen pen = SystemPens.ControlLightLight;
+			Pen pen = ResPool.GetPen (FlatButton);
 			dc.DrawLine (pen, thumb_pos.X, thumb_pos.Y, thumb_pos.X, thumb_pos.Y + 10);
 			dc.DrawLine (pen, thumb_pos.X, thumb_pos.Y, thumb_pos.X + 16, thumb_pos.Y);
 			dc.DrawLine (pen, thumb_pos.X + 16, thumb_pos.Y, thumb_pos.X + 16 + 4, thumb_pos.Y + 4);
 
-			pen = SystemPens.ControlDark;
+			pen = ResPool.GetPen (FlatButton);
 			dc.DrawLine (pen, thumb_pos.X + 1, thumb_pos.Y + 9, thumb_pos.X + 15, thumb_pos.Y + 9);
 			dc.DrawLine (pen, thumb_pos.X + 16, thumb_pos.Y + 9, thumb_pos.X + 16 + 4, thumb_pos.Y + 9 - 4);
 
-			pen = SystemPens.ControlDarkDark;
+			pen = ResPool.GetPen (FlatButton);
 			dc.DrawLine (pen, thumb_pos.X, thumb_pos.Y + 10, thumb_pos.X + 16, thumb_pos.Y + 10);
 			dc.DrawLine (pen, thumb_pos.X + 16, thumb_pos.Y + 10, thumb_pos.X + 16 + 5, thumb_pos.Y + 10 - 5);
 
@@ -5746,16 +5766,16 @@ namespace System.Windows.Forms
 
 		protected virtual void TrackBarDrawVerticalThumbLeft (Graphics dc, Rectangle thumb_pos, Brush br_thumb, Rectangle clippingArea, TrackBar trackBar)
 		{
-			Pen pen = SystemPens.ControlLightLight;
+			Pen pen = ResPool.GetPen (FlatButton);
 			dc.DrawLine (pen, thumb_pos.X + 4, thumb_pos.Y, thumb_pos.X + 4 + 16, thumb_pos.Y);
 			dc.DrawLine (pen, thumb_pos.X + 4, thumb_pos.Y, thumb_pos.X, thumb_pos.Y + 4);
 
-			pen = SystemPens.ControlDark;
+			pen = ResPool.GetPen (FlatButton);
 			dc.DrawLine (pen, thumb_pos.X + 4, thumb_pos.Y + 9, thumb_pos.X + 4 + 16, thumb_pos.Y + 9);
 			dc.DrawLine (pen, thumb_pos.X + 4, thumb_pos.Y + 9, thumb_pos.X, thumb_pos.Y + 5);
 			dc.DrawLine (pen, thumb_pos.X + 19, thumb_pos.Y + 9, thumb_pos.X + 19, thumb_pos.Y + 1);
 
-			pen = SystemPens.ControlDarkDark;
+			pen = ResPool.GetPen (FlatButton);
 			dc.DrawLine (pen, thumb_pos.X + 4, thumb_pos.Y + 10, thumb_pos.X + 4 + 16, thumb_pos.Y + 10);
 			dc.DrawLine (pen, thumb_pos.X + 4, thumb_pos.Y + 10, thumb_pos.X - 1, thumb_pos.Y + 5);
 			dc.DrawLine (pen, thumb_pos.X + 20, thumb_pos.Y, thumb_pos.X + 20, thumb_pos.Y + 10);
@@ -5769,17 +5789,17 @@ namespace System.Windows.Forms
 		protected virtual void TrackBarDrawVerticalThumb (Graphics dc, Rectangle thumb_pos, Brush br_thumb, Rectangle clippingArea, TrackBar trackBar)
 		{
 			//top and left
-			Pen pen = SystemPens.ControlLightLight;
+			Pen pen = ResPool.GetPen (FlatButton);
 			dc.DrawLine (pen, thumb_pos.X, thumb_pos.Y, thumb_pos.X, thumb_pos.Bottom-1);
 			dc.DrawLine (pen, thumb_pos.X, thumb_pos.Y, thumb_pos.Right-1, thumb_pos.Y);
 
 			// right and bottom
-			pen = SystemPens.ControlDark;
+			pen = ResPool.GetPen (FlatButton);
             dc.DrawLine (pen, thumb_pos.X + 1, thumb_pos.Bottom-1, thumb_pos.Right-1, thumb_pos.Bottom-1);
 			dc.DrawLine (pen, thumb_pos.Right-1, thumb_pos.Y + 1, thumb_pos.Right-1, thumb_pos.Bottom-1);
 
 			// shadow bottom and right
-			pen = SystemPens.ControlDarkDark;
+			pen = ResPool.GetPen (FlatButton);
             dc.DrawLine (pen, thumb_pos.X, thumb_pos.Bottom, thumb_pos.Right, thumb_pos.Bottom);
 			dc.DrawLine (pen, thumb_pos.Right, thumb_pos.Y, thumb_pos.Right, thumb_pos.Right);
 
@@ -5885,13 +5905,13 @@ namespace System.Windows.Forms
 		#region Track
 		protected virtual void TrackBarDrawHorizontalTrack (Graphics dc, Rectangle thumb_area, Point channel_startpoint, Rectangle clippingArea)
 		{
-			dc.FillRectangle (SystemBrushes.ControlDark, channel_startpoint.X, channel_startpoint.Y,
+			dc.FillRectangle (ResPool.GetSolidBrush (FlatThumb), channel_startpoint.X, channel_startpoint.Y,
 				thumb_area.Width, 1);
 
-			dc.FillRectangle (SystemBrushes.ControlDarkDark, channel_startpoint.X, channel_startpoint.Y + 1,
+			dc.FillRectangle (ResPool.GetSolidBrush (FlatThumb), channel_startpoint.X, channel_startpoint.Y + 1,
 				thumb_area.Width, 1);
 
-			dc.FillRectangle (SystemBrushes.ControlLight, channel_startpoint.X, channel_startpoint.Y + 3,
+			dc.FillRectangle (ResPool.GetSolidBrush (FlatThumb), channel_startpoint.X, channel_startpoint.Y + 3,
 				thumb_area.Width, 1);
 		}
 		#endregion
@@ -5899,16 +5919,16 @@ namespace System.Windows.Forms
 		#region Thumb
 		protected virtual void TrackBarDrawHorizontalThumbBottom (Graphics dc, Rectangle thumb_pos, Brush br_thumb, Rectangle clippingArea, TrackBar trackBar)
 		{
-			Pen pen = SystemPens.ControlLightLight;
+			Pen pen = ResPool.GetPen (FlatButton);
 			dc.DrawLine (pen, thumb_pos.X, thumb_pos.Y, thumb_pos.X + 10, thumb_pos.Y);
 			dc.DrawLine (pen, thumb_pos.X, thumb_pos.Y, thumb_pos.X, thumb_pos.Y + 16);
 			dc.DrawLine (pen, thumb_pos.X, thumb_pos.Y + 16, thumb_pos.X + 4, thumb_pos.Y + 16 + 4);
 
-			pen = SystemPens.ControlDark;
+			pen = ResPool.GetPen (FlatButton);
 			dc.DrawLine (pen, thumb_pos.X + 9, thumb_pos.Y + 1, thumb_pos.X + 9, thumb_pos.Y + 15);
 			dc.DrawLine (pen, thumb_pos.X + 9, thumb_pos.Y + 16, thumb_pos.X + 9 - 4, thumb_pos.Y + 16 + 4);
 
-			pen = SystemPens.ControlDarkDark;
+			pen = ResPool.GetPen (FlatButton);
 			dc.DrawLine (pen, thumb_pos.X + 10, thumb_pos.Y, thumb_pos.X + 10, thumb_pos.Y + 16);
 			dc.DrawLine (pen, thumb_pos.X + 10, thumb_pos.Y + 16, thumb_pos.X + 10 - 5, thumb_pos.Y + 16 + 5);
 
@@ -5920,16 +5940,16 @@ namespace System.Windows.Forms
 
 		protected virtual void TrackBarDrawHorizontalThumbTop (Graphics dc, Rectangle thumb_pos, Brush br_thumb, Rectangle clippingArea, TrackBar trackBar)
 		{
-			Pen pen = SystemPens.ControlLightLight;
+			Pen pen = ResPool.GetPen (FlatButton);
 			dc.DrawLine (pen, thumb_pos.X, thumb_pos.Y + 4, thumb_pos.X, thumb_pos.Y + 4 + 16);
 			dc.DrawLine (pen, thumb_pos.X, thumb_pos.Y + 4, thumb_pos.X + 4, thumb_pos.Y);
 
-			pen = SystemPens.ControlDark;
+			pen = ResPool.GetPen (FlatButton);
 			dc.DrawLine (pen, thumb_pos.X + 9, thumb_pos.Y + 4, thumb_pos.X + 9, thumb_pos.Y + 4 + 16);
 			dc.DrawLine (pen, thumb_pos.X + 9, thumb_pos.Y + 4, thumb_pos.X + 5, thumb_pos.Y);
 			dc.DrawLine (pen, thumb_pos.X + 9, thumb_pos.Y + 19, thumb_pos.X + 1, thumb_pos.Y + 19);
 
-			pen = SystemPens.ControlDarkDark;
+			pen = ResPool.GetPen (FlatButton);
 			dc.DrawLine (pen, thumb_pos.X + 10, thumb_pos.Y + 4, thumb_pos.X + 10, thumb_pos.Y + 4 + 16);
 			dc.DrawLine (pen, thumb_pos.X + 10, thumb_pos.Y + 4, thumb_pos.X + 5, thumb_pos.Y - 1);
 			dc.DrawLine (pen, thumb_pos.X, thumb_pos.Y + 20, thumb_pos.X + 10, thumb_pos.Y + 20);
@@ -5942,15 +5962,15 @@ namespace System.Windows.Forms
 
 		protected virtual void TrackBarDrawHorizontalThumb (Graphics dc, Rectangle thumb_pos, Brush br_thumb, Rectangle clippingArea, TrackBar trackBar)
 		{
-			Pen pen = SystemPens.ControlLightLight;
+			Pen pen = ResPool.GetPen (FlatButton);
 			dc.DrawLine (pen, thumb_pos.X, thumb_pos.Y, thumb_pos.X + 9, thumb_pos.Y);
 			dc.DrawLine (pen, thumb_pos.X, thumb_pos.Y, thumb_pos.X, thumb_pos.Y + 19);
 
-			pen = SystemPens.ControlDark;
+			pen = ResPool.GetPen (FlatButton);
 			dc.DrawLine (pen, thumb_pos.X + 9, thumb_pos.Y + 1, thumb_pos.X + 9, thumb_pos.Y + 19);
 			dc.DrawLine (pen, thumb_pos.X + 1, thumb_pos.Y + 10, thumb_pos.X + 8, thumb_pos.Y + 19);
 
-			pen = SystemPens.ControlDarkDark;
+			pen = ResPool.GetPen (FlatButton);
 			dc.DrawLine (pen, thumb_pos.X + 10, thumb_pos.Y, thumb_pos.X + 10, thumb_pos.Y + 20);
 			dc.DrawLine (pen, thumb_pos.X, thumb_pos.Y + 20, thumb_pos.X + 9, thumb_pos.Y + 20);
 
@@ -5987,11 +6007,11 @@ namespace System.Windows.Forms
 			area = tb.ClientRectangle;
 
 			if (!tb.Enabled) {
-				br_thumb = (Brush) ResPool.GetHatchBrush (HatchStyle.Percent50, ColorControlLightLight, ColorControlLight);
+				br_thumb = ResPool.GetSolidBrush (FlatButton);
 			} else if (tb.thumb_pressed == true) {
-				br_thumb = (Brush) ResPool.GetHatchBrush (HatchStyle.Percent50, ColorControlLight, ColorControl);
+				br_thumb = ResPool.GetSolidBrush (FlatThumb);
 			} else {
-				br_thumb = SystemBrushes.Control;
+				br_thumb = ResPool.GetSolidBrush (FlatGlyph);
 			}
 
 			

@@ -1689,6 +1689,8 @@ public class XplatUIMine : XplatUIDriver
 
     public static object paintlock = new object();
 
+    public static void SetFlatPalette(Color back, Color text) => ThemeWin32Classic.SetFlatPalette(back, text);
+
     /// <summary>
     /// Changes the position and dimensions of the specified window. For a top-level window, the position and dimensions are relative to the upper-left corner of the screen. For a child window, they are relative to the upper-left corner of the parent window's client area.
     /// </summary>
@@ -2372,7 +2374,7 @@ public class XplatUIMine : XplatUIDriver
             using (var g = Graphics.FromCanvas(surface.Canvas))
             {
                 var rect = new Rectangle(0, 0, hwnd.Width, hwnd.Height);
-                ControlPaint.DrawBorder(g, rect, Color.FromArgb(110, 110, 110), ButtonBorderStyle.Solid);
+                ControlPaint.DrawBorder(g, rect, ThemeWin32Classic.FlatThumb, ButtonBorderStyle.Solid);
             }
             image = surface.Snapshot();
         }
