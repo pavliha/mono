@@ -454,6 +454,12 @@ namespace System.Windows.Forms
 			}
 		}
 		
+		internal void SetFileNames (string[] names)
+		{
+			fileNames = names;
+			checkForIllegalChars = false;
+		}
+
 		[DefaultValue("")]
 		public string FileName {
 			get {

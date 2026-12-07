@@ -1691,6 +1691,22 @@ public class XplatUIMine : XplatUIDriver
 
     public static void SetFlatPalette(Color back, Color text) => ThemeWin32Classic.SetFlatPalette(back, text);
 
+    public static Action<string> CursorChanged;
+
+    public static Func<CommonDialog, DialogResult?> NativeDialog;
+
+    public static void SetFileNames(FileDialog dialog, string[] names) => dialog.SetFileNames(names);
+
+    static IntPtr shownCursor;
+
+    static void ShowCursorHandle(IntPtr cursor)
+    {
+        if (cursor == shownCursor)
+            return;
+        shownCursor = cursor;
+        CursorChanged?.Invoke(cursor == IntPtr.Zero ? "Default" : ((StdCursor) (cursor.ToInt32() - 1)).ToString());
+    }
+
     /// <summary>
     /// Changes the position and dimensions of the specified window. For a top-level window, the position and dimensions are relative to the upper-left corner of the screen. For a child window, they are relative to the upper-left corner of the parent window's client area.
     /// </summary>
@@ -2804,7 +2820,7 @@ public class XplatUIMine : XplatUIDriver
 
     public override void SetCursor(IntPtr hwnd, IntPtr cursor)
     {
-        //throw new NotImplementedException();
+        ShowCursorHandle(cursor);
     }
 
     public override void ShowCursor(bool show)
@@ -2825,8 +2841,7 @@ public class XplatUIMine : XplatUIDriver
 
     public override IntPtr DefineStdCursor(StdCursor id)
     {
-        //throw new NotImplementedException();
-        return IntPtr.Zero;
+        return (IntPtr) ((int) id + 1);
     }
 
     public override Bitmap DefineStdCursorBitmap(StdCursor id)
@@ -3783,6 +3798,9 @@ public override void ScreenToClient(IntPtr handle, ref int x, ref int y)
 
                     if (ctl != null)
                     {
+                        if (message == Msg.WM_MOUSEMOVE)
+                            ShowCursorHandle(ctl.Cursor.Handle);
+
                         hwnd = ctl.Handle;
                         h = Hwnd.ObjectFromHandle(hwnd);
 
@@ -3913,12 +3931,9 @@ public override void ScreenToClient(IntPtr handle, ref int x, ref int y)
             } else if (message == Msg.WM_MOUSEWHEEL)
             {
 
-                var ctl = FindControlAtPoint(Application.OpenForms[0], new Point(mouse_position.X, mouse_position.Y));
-                
-                hwnd = ctl.Handle;
-                h = Hwnd.ObjectFromHandle(ctl.Handle);
-                if (hwnd != IntPtr.Zero)
-                    PostMessage(hwnd, message, wParam, lParam);
+                var ctl = ControlAtScreenPoint(mouse_position.X, mouse_position.Y);
+                if (ctl != null)
+                    PostMessage(ctl.Handle, message, wParam, lParam);
                 return IntPtr.Zero;
             }
             else if (message == Msg.WM_CONTEXTMENU)

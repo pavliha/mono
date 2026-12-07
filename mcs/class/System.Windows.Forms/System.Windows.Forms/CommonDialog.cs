@@ -115,6 +115,10 @@ namespace System.Windows.Forms {
 
 		public DialogResult ShowDialog (IWin32Window owner)
 		{
+			var native = XplatUIMine.NativeDialog?.Invoke (this);
+			if (native.HasValue)
+				return native.Value;
+
 			// This is an external derived CommonDialog
 			if (form == null) {
 				if (RunDialog (owner == null ? IntPtr.Zero : owner.Handle))
