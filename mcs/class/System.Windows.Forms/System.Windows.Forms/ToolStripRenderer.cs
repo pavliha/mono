@@ -226,15 +226,21 @@ namespace System.Windows.Forms
 				need_dispose = true;
 			}
 				
+			Rectangle box = e.ImageRectangle;
+			float fit = Math.Min ((float) box.Width / i.Width, (float) box.Height / i.Height);
+			int width = Math.Max (1, (int) (i.Width * fit));
+			int height = Math.Max (1, (int) (i.Height * fit));
+			Rectangle fitted = new Rectangle (box.X + (box.Width - width) / 2, box.Y + (box.Height - height) / 2, width, height);
+
 			if (e.Item.ImageTransparentColor != Color.Empty) {
 				ImageAttributes ia = new ImageAttributes ();
 				ia.SetColorKey (e.Item.ImageTransparentColor, e.Item.ImageTransparentColor);
-				e.Graphics.DrawImage (i, e.ImageRectangle, 0, 0, i.Width, i.Height, GraphicsUnit.Pixel, ia);
+				e.Graphics.DrawImage (i, fitted, 0, 0, i.Width, i.Height, GraphicsUnit.Pixel, ia);
 				ia.Dispose ();
 			}
 			else
-				e.Graphics.DrawImage (i, e.ImageRectangle);
-			
+				e.Graphics.DrawImage (i, fitted);
+
 			if (need_dispose)
 				i.Dispose ();
 		
