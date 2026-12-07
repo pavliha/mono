@@ -1602,54 +1602,7 @@ namespace System.Windows.Forms
 		
 		public override void DrawFlatStyleComboButton (Graphics graphics, Rectangle rectangle, ButtonState state)
 		{
-			Point[]			arrow = new Point[3];
-			Point				P1;
-			Point				P2;
-			Point				P3;
-			int				centerX;
-			int				centerY;
-			int				shiftX;
-			int				shiftY;
-			Rectangle		rect;
-
-			rect=new Rectangle(rectangle.X+rectangle.Width/4, rectangle.Y+rectangle.Height/4, rectangle.Width/2, rectangle.Height/2);
-			centerX=rect.Left+rect.Width/2;
-			centerY=rect.Top+rect.Height/2;
-			shiftX=Math.Max(1, rect.Width/8);
-			shiftY=Math.Max(1, rect.Height/8);
-
-			if ((state & ButtonState.Pushed)!=0) {
-				shiftX++;
-				shiftY++;
-			}
-
-			rect.Y-=shiftY;
-			centerY-=shiftY;
-			P1=new Point(rect.Left + 1, centerY);
-			P2=new Point(rect.Right - 1, centerY);
-			P3=new Point(centerX, rect.Bottom - 1);
-
-			arrow[0]=P1;
-			arrow[1]=P2;
-			arrow[2]=P3;
-			
-			/* Draw the arrow */
-			if ((state & ButtonState.Inactive)!=0) {
-				/* Move away from the shadow */
-				arrow[0].X += 1;	arrow[0].Y += 1;
-				arrow[1].X += 1;	arrow[1].Y += 1;
-				arrow[2].X += 1;	arrow[2].Y += 1;
-				
-				graphics.FillPolygon(SystemBrushes.ControlLightLight, arrow, FillMode.Winding);
-
-				arrow[0]=P1;
-				arrow[1]=P2;
-				arrow[2]=P3;
-
-				graphics.FillPolygon(SystemBrushes.ControlDark, arrow, FillMode.Winding);
-			} else {
-				graphics.FillPolygon(SystemBrushes.ControlText, arrow, FillMode.Winding);
-			}		
+			CPDrawComboButton (graphics, rectangle, state);
 		}
 		public override void ComboBoxDrawNormalDropDownButton (ComboBox comboBox, Graphics g, Rectangle clippingArea, Rectangle area, ButtonState state)
 		{
@@ -4648,6 +4601,14 @@ namespace System.Windows.Forms
 		#endregion	// RadioButton
 
 		#region ScrollBar
+		static readonly Color FlatTrack = Color.FromArgb (46, 46, 46);
+		static readonly Color FlatTrackPressed = Color.FromArgb (58, 58, 58);
+		static readonly Color FlatButton = Color.FromArgb (72, 72, 72);
+		static readonly Color FlatButtonPressed = Color.FromArgb (96, 96, 96);
+		static readonly Color FlatThumb = Color.FromArgb (120, 120, 120);
+		static readonly Color FlatGlyph = Color.FromArgb (220, 220, 220);
+		static readonly Color FlatGlyphInactive = Color.FromArgb (120, 120, 120);
+
 		public override void DrawScrollBar (Graphics dc, Rectangle clip, ScrollBar bar)
 		{
 			int		scrollbutton_width = bar.scrollbutton_width;
@@ -4671,18 +4632,18 @@ namespace System.Windows.Forms
 				Brush VerticalBrush;
 				/* Background, upper track */
 				if (bar.thumb_moving == ScrollBar.ThumbMoving.Backwards)
-					VerticalBrush = ResPool.GetHatchBrush (HatchStyle.Percent50, Color.FromArgb (255, 63, 63, 63), Color.Black);
+					VerticalBrush = ResPool.GetSolidBrush (FlatTrackPressed);
 				else
-					VerticalBrush = ResPool.GetHatchBrush (HatchStyle.Percent50, ColorScrollBar, Color.White);
+					VerticalBrush = ResPool.GetSolidBrush (FlatTrack);
 				Rectangle UpperTrack = new Rectangle (0, 0, bar.ClientRectangle.Width, bar.ThumbPos.Bottom);
 				if (clip.IntersectsWith (UpperTrack))
 					dc.FillRectangle (VerticalBrush, UpperTrack);
 
 				/* Background, lower track */
 				if (bar.thumb_moving == ScrollBar.ThumbMoving.Forward)
-					VerticalBrush = ResPool.GetHatchBrush (HatchStyle.Percent50, Color.FromArgb (255, 63, 63, 63), Color.Black);
+					VerticalBrush = ResPool.GetSolidBrush (FlatTrackPressed);
 				else
-					VerticalBrush = ResPool.GetHatchBrush (HatchStyle.Percent50, ColorScrollBar, Color.White);
+					VerticalBrush = ResPool.GetSolidBrush (FlatTrack);
 				Rectangle LowerTrack = new Rectangle (0, bar.ThumbPos.Bottom, bar.ClientRectangle.Width, bar.ClientRectangle.Height - bar.ThumbPos.Bottom);
 				if (clip.IntersectsWith (LowerTrack))
 					dc.FillRectangle (VerticalBrush, LowerTrack);
@@ -4705,18 +4666,18 @@ namespace System.Windows.Forms
 				Brush HorizontalBrush;
 				//Background, left track
 				if (bar.thumb_moving == ScrollBar.ThumbMoving.Backwards)
-					HorizontalBrush = ResPool.GetHatchBrush (HatchStyle.Percent50, Color.FromArgb (255, 63, 63, 63), Color.Black);
+					HorizontalBrush = ResPool.GetSolidBrush (FlatTrackPressed);
 				else
-					HorizontalBrush = ResPool.GetHatchBrush (HatchStyle.Percent50, ColorScrollBar, Color.White);
+					HorizontalBrush = ResPool.GetSolidBrush (FlatTrack);
 				Rectangle LeftTrack = new Rectangle (0, 0, bar.ThumbPos.Right, bar.ClientRectangle.Height);
 				if (clip.IntersectsWith (LeftTrack))
 					dc.FillRectangle (HorizontalBrush, LeftTrack);
 
 				//Background, right track
 				if (bar.thumb_moving == ScrollBar.ThumbMoving.Forward)
-					HorizontalBrush = ResPool.GetHatchBrush (HatchStyle.Percent50, Color.FromArgb (255, 63, 63, 63), Color.Black);
+					HorizontalBrush = ResPool.GetSolidBrush (FlatTrackPressed);
 				else
-					HorizontalBrush = ResPool.GetHatchBrush (HatchStyle.Percent50, ColorScrollBar, Color.White);
+					HorizontalBrush = ResPool.GetSolidBrush (FlatTrack);
 				Rectangle RightTrack = new Rectangle (bar.ThumbPos.Right, 0, bar.ClientRectangle.Width - bar.ThumbPos.Right, bar.ClientRectangle.Height);
 				if (clip.IntersectsWith (RightTrack))
 					dc.FillRectangle (HorizontalBrush, RightTrack);
@@ -4735,7 +4696,9 @@ namespace System.Windows.Forms
 		protected virtual void ScrollBar_DrawThumb(ScrollBar bar, Rectangle thumb_pos, Rectangle clip, Graphics dc)
 		{
 			if (bar.Enabled && thumb_pos.Width > 0 && thumb_pos.Height > 0 && clip.IntersectsWith(thumb_pos))
-				DrawScrollButtonPrimitive(dc, thumb_pos, ButtonState.Normal);
+				dc.FillRectangle (ResPool.GetSolidBrush (FlatThumb), bar.vert
+					? new Rectangle (thumb_pos.X + 3, thumb_pos.Y + 1, thumb_pos.Width - 6, thumb_pos.Height - 2)
+					: new Rectangle (thumb_pos.X + 1, thumb_pos.Y + 3, thumb_pos.Width - 2, thumb_pos.Height - 6));
 		}
 
 		public override int ScrollBarButtonSize {
@@ -6729,71 +6692,18 @@ namespace System.Windows.Forms
 		}
 
 		public override void CPDrawComboButton (Graphics graphics, Rectangle rectangle, ButtonState state) {
-			Point[]			arrow = new Point[3];
-			Point				P1;
-			Point				P2;
-			Point				P3;
-			int				centerX;
-			int				centerY;
-			int				shiftX;
-			int				shiftY;
-			Rectangle		rect;
+			graphics.FillRectangle (ResPool.GetSolidBrush ((state & (ButtonState.Pushed | ButtonState.Checked)) != 0 ? FlatButtonPressed : FlatButton), rectangle);
 
-			if ((state & ButtonState.Checked)!=0) {
-				graphics.FillRectangle(ResPool.GetHatchBrush (HatchStyle.Percent50, ColorControlLightLight, ColorControlLight),rectangle);				
-			}
+			int half = Math.Max (3, Math.Min (rectangle.Width, rectangle.Height) / 4);
+			int centerX = rectangle.X + rectangle.Width / 2;
+			int top = rectangle.Y + (rectangle.Height - half) / 2;
+			Point[] arrow = {
+				new Point (centerX - half, top),
+				new Point (centerX + half, top),
+				new Point (centerX, top + half)
+			};
 
-			if ((state & ButtonState.Flat)!=0) {
-				ControlPaint.DrawBorder(graphics, rectangle, ColorControlDark, ButtonBorderStyle.Solid);
-			} else {
-				if ((state & (ButtonState.Pushed | ButtonState.Checked))!=0) {
-					// this needs to render like a pushed button - jba
-					// CPDrawBorder3D(graphics, rectangle, Border3DStyle.Sunken, Border3DSide.Left | Border3DSide.Top | Border3DSide.Right | Border3DSide.Bottom, ColorControl);
-					Rectangle trace_rectangle = new Rectangle(rectangle.X, rectangle.Y, Math.Max (rectangle.Width-1, 0), Math.Max (rectangle.Height-1, 0));
-					graphics.DrawRectangle (SystemPens.ControlDark, trace_rectangle);
-				} else {
-					CPDrawBorder3D(graphics, rectangle, Border3DStyle.Raised, Border3DSide.Left | Border3DSide.Top | Border3DSide.Right | Border3DSide.Bottom, ColorControl);
-				}
-			}
-
-			rect=new Rectangle(rectangle.X+rectangle.Width/4, rectangle.Y+rectangle.Height/4, rectangle.Width/2, rectangle.Height/2);
-			centerX=rect.Left+rect.Width/2;
-			centerY=rect.Top+rect.Height/2;
-			shiftX=Math.Max(1, rect.Width/8);
-			shiftY=Math.Max(1, rect.Height/8);
-
-			if ((state & ButtonState.Pushed)!=0) {
-				shiftX++;
-				shiftY++;
-			}
-
-			rect.Y-=shiftY;
-			centerY-=shiftY;
-			P1=new Point(rect.Left, centerY);
-			P2=new Point(rect.Right, centerY);
-			P3=new Point(centerX, rect.Bottom);
-
-			arrow[0]=P1;
-			arrow[1]=P2;
-			arrow[2]=P3;
-			
-			/* Draw the arrow */
-			if ((state & ButtonState.Inactive)!=0) {
-				/* Move away from the shadow */
-				arrow[0].X += 1;	arrow[0].Y += 1;
-				arrow[1].X += 1;	arrow[1].Y += 1;
-				arrow[2].X += 1;	arrow[2].Y += 1;
-				
-				graphics.FillPolygon(SystemBrushes.ControlLightLight, arrow, FillMode.Winding);
-
-				arrow[0]=P1;
-				arrow[1]=P2;
-				arrow[2]=P3;
-
-				graphics.FillPolygon(SystemBrushes.ControlDark, arrow, FillMode.Winding);
-			} else {
-				graphics.FillPolygon(SystemBrushes.ControlText, arrow, FillMode.Winding);
-			}
+			graphics.FillPolygon (ResPool.GetSolidBrush ((state & ButtonState.Inactive) != 0 ? FlatGlyphInactive : FlatGlyph), arrow, FillMode.Winding);
 		}
 
 
@@ -7164,10 +7074,10 @@ namespace System.Windows.Forms
 			for (int i = 0; i < 3; i++)
 				arrow [i] = new Point ();
 			
-			Pen pen = SystemPens.ControlText;
+			Pen pen = ResPool.GetPen (FlatGlyph);
 			
 			if ((state & ButtonState.Inactive) != 0) {
-				pen = SystemPens.ControlDark;
+				pen = ResPool.GetPen (FlatGlyphInactive);
 			}
 			
 			switch (type) {
@@ -7181,8 +7091,7 @@ namespace System.Windows.Forms
 					int triangle_height;
 					
 					if (rect.Height < 8) {
-						triangle_height = 2;
-						fill_rect = false;
+						triangle_height = 3;
 					} else if (rect.Height == 11) {
 						triangle_height = 3;
 					} else {
@@ -7200,8 +7109,8 @@ namespace System.Windows.Forms
 					dc.DrawPolygon (pen, arrow);
 					
 					if ((state & ButtonState.Inactive) != 0) {
-						dc.DrawLine (SystemPens.ControlLightLight, arrow [1].X + 1, arrow [1].Y + 1, arrow [0].X + 1, arrow [0].Y + 1);
-						dc.DrawLine (SystemPens.ControlLightLight, arrow [1].X, arrow [1].Y + 1, arrow [0].X + 1, arrow [0].Y);
+						dc.DrawLine (ResPool.GetPen (FlatButton), arrow [1].X + 1, arrow [1].Y + 1, arrow [0].X + 1, arrow [0].Y + 1);
+						dc.DrawLine (ResPool.GetPen (FlatButton), arrow [1].X, arrow [1].Y + 1, arrow [0].X + 1, arrow [0].Y);
 					}
 					
 					if (fill_rect) {
@@ -7223,8 +7132,7 @@ namespace System.Windows.Forms
 						y_middle = 2;
 					
 					if (rect.Height < 8) {
-						triangle_height = 2;
-						fill_rect = false;
+						triangle_height = 3;
 					} else if (rect.Height == 11) {
 						triangle_height = 3;
 					} else {
@@ -7242,7 +7150,7 @@ namespace System.Windows.Forms
 					dc.DrawPolygon (pen, arrow);
 					
 					if ((state & ButtonState.Inactive) != 0) {
-						dc.DrawLine (SystemPens.ControlLightLight, arrow [1].X + 1, arrow [1].Y + 1, arrow [2].X + 1, arrow [1].Y + 1);
+						dc.DrawLine (ResPool.GetPen (FlatButton), arrow [1].X + 1, arrow [1].Y + 1, arrow [2].X + 1, arrow [1].Y + 1);
 					}
 					
 					if (fill_rect) {
@@ -7284,7 +7192,7 @@ namespace System.Windows.Forms
 					dc.DrawPolygon (pen, arrow);
 					
 					if ((state & ButtonState.Inactive) != 0) {
-						dc.DrawLine (SystemPens.ControlLightLight, arrow [1].X + 1, arrow [1].Y + 1, arrow [2].X + 1, arrow [2].Y + 1);
+						dc.DrawLine (ResPool.GetPen (FlatButton), arrow [1].X + 1, arrow [1].Y + 1, arrow [2].X + 1, arrow [2].Y + 1);
 					}
 					
 					if (fill_rect) {
@@ -7324,8 +7232,8 @@ namespace System.Windows.Forms
 					dc.DrawPolygon (pen, arrow);
 					
 					if ((state & ButtonState.Inactive) != 0) {
-						dc.DrawLine (SystemPens.ControlLightLight, arrow [0].X + 1, arrow [0].Y + 1, arrow [2].X + 1, arrow [2].Y + 1);
-						dc.DrawLine (SystemPens.ControlLightLight, arrow [0].X, arrow [0].Y + 1, arrow [2].X + 1, arrow [2].Y);
+						dc.DrawLine (ResPool.GetPen (FlatButton), arrow [0].X + 1, arrow [0].Y + 1, arrow [2].X + 1, arrow [2].Y + 1);
+						dc.DrawLine (ResPool.GetPen (FlatButton), arrow [0].X, arrow [0].Y + 1, arrow [2].X + 1, arrow [2].Y);
 					}
 					
 					if (fill_rect) {
@@ -7679,45 +7587,9 @@ namespace System.Windows.Forms
 
 		/* Generic scroll button */
 		public void DrawScrollButtonPrimitive (Graphics dc, Rectangle area, ButtonState state) {
-			if ((state & ButtonState.Pushed) == ButtonState.Pushed) {
-				dc.FillRectangle (SystemBrushes.Control, area.X + 1,
-					area.Y + 1, area.Width - 2 , area.Height - 2);
-
-				dc.DrawRectangle (SystemPens.ControlDark, area.X,
-					area.Y, area.Width, area.Height);
-
-				return;
-			}			
-	
-			Brush sb_control = SystemBrushes.Control;
-			Brush sb_lightlight = SystemBrushes.ControlLightLight;
-			Brush sb_dark = SystemBrushes.ControlDark;
-			Brush sb_darkdark = SystemBrushes.ControlDarkDark;
-			
-			dc.FillRectangle (sb_control, area.X, area.Y, area.Width, 1);
-			dc.FillRectangle (sb_control, area.X, area.Y, 1, area.Height);
-
-			dc.FillRectangle (sb_lightlight, area.X + 1, area.Y + 1, area.Width - 1, 1);
-			dc.FillRectangle (sb_lightlight, area.X + 1, area.Y + 2, 1,
-				area.Height - 4);
-			
-			dc.FillRectangle (sb_dark, area.X + 1, area.Y + area.Height - 2,
-				area.Width - 2, 1);
-
-			dc.FillRectangle (sb_darkdark, area.X, area.Y + area.Height -1,
-				area.Width , 1);
-
-			dc.FillRectangle (sb_dark, area.X + area.Width - 2,
-				area.Y + 1, 1, area.Height -3);
-
-			dc.FillRectangle (sb_darkdark, area.X + area.Width -1,
-				area.Y, 1, area.Height - 1);
-
-			dc.FillRectangle (sb_control, area.X + 2,
-				area.Y + 2, area.Width - 4, area.Height - 4);
-			
+			dc.FillRectangle (ResPool.GetSolidBrush ((state & ButtonState.Pushed) == ButtonState.Pushed ? FlatButtonPressed : FlatButton), area);
 		}
-		
+
 		public override void CPDrawBorderStyle (Graphics dc, Rectangle area, BorderStyle border_style) {
 			switch (border_style){
 			case BorderStyle.Fixed3D:

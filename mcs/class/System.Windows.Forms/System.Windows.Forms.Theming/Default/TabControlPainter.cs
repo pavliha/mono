@@ -59,6 +59,7 @@ namespace System.Windows.Forms.Theming.Default
 		private Point	imagePadding;
 
 		private StringFormat defaultFormatting;
+		private StringFormat centeredFormatting;
 
 		private Rectangle borderThickness;
 
@@ -193,6 +194,9 @@ namespace System.Windows.Forms.Theming.Default
 			defaultFormatting.LineAlignment = StringAlignment.Center;
 			defaultFormatting.FormatFlags = StringFormatFlags.NoWrap | StringFormatFlags.NoClip;
 			defaultFormatting.HotkeyPrefix = HotkeyPrefix.None;
+
+			centeredFormatting = (StringFormat) defaultFormatting.Clone ();
+			centeredFormatting.Alignment = StringAlignment.Center;
 
 			borderThickness = new Rectangle (1, 1, 2, 2);
 		}
@@ -476,7 +480,7 @@ namespace System.Windows.Forms.Theming.Default
 					dc.DrawString (page.Text, tab.Font,
 						SystemBrushes.ControlText,
 						str_rect, 
-						defaultFormatting);
+						tab.SizeMode == TabSizeMode.Fixed ? defaultFormatting : centeredFormatting);
 
 				}
 			} else if (page.Text != null) {

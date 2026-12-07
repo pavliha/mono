@@ -1284,7 +1284,7 @@ namespace System.Windows.Forms {
 				width = item_size.Width;
 			} else {			
 				width = MeasureStringWidth (DeviceContext, page.Text, Font);
-				width += (Padding.X * 2) + 2;
+				width += (Padding.X * 2) + 14;
 
 				if (ImageList != null && page.ImageIndex >= 0) {
 					width += ImageList.ImageSize.Width + ThemeEngine.Current.TabControlImagePadding.X;
