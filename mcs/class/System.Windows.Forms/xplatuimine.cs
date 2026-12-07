@@ -1695,6 +1695,8 @@ public class XplatUIMine : XplatUIDriver
 
     public static Func<CommonDialog, DialogResult?> NativeDialog;
 
+    public static Func<ContextMenuStrip, Point, bool> NativeContextMenu;
+
     public static void SetFileNames(FileDialog dialog, string[] names) => dialog.SetFileNames(names);
 
     static IntPtr shownCursor;

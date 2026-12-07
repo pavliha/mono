@@ -543,7 +543,7 @@ namespace System.Windows.Forms
 					SizeF sz = TextRenderer.MeasureString ("The quick brown Fox", Font);
 					item_height = (int) sz.Height;
 				}
-				return 30/*item_height*/;
+				return RuntimeInformation.IsOSPlatform (OSPlatform.OSX) ? item_height + 6 : 30;
 			}
 			set {
 				if (value < 1)
@@ -2536,7 +2536,7 @@ namespace System.Windows.Forms
 
 					int hli = HighlightedIndex;
 					if (hli > 0) {
-						hli = Math.Min (hli, vscrollbar_ctrl.Maximum);
+						hli = Math.Max (0, Math.Min (hli, vscrollbar_ctrl.Maximum - page_size + 1));
 						vscrollbar_ctrl.Value = hli;
 					}
 				}

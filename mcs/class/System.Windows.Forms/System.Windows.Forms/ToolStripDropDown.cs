@@ -524,6 +524,12 @@ namespace System.Windows.Forms
 			if (e.Cancel)
 				return;
 
+			if (this is ContextMenuStrip && XplatUIMine.NativeContextMenu != null && XplatUIMine.NativeContextMenu ((ContextMenuStrip) this, position)) {
+				this.OnOpened (EventArgs.Empty);
+				this.OnClosed (new ToolStripDropDownClosedEventArgs (ToolStripDropDownCloseReason.ItemClicked));
+				return;
+			}
+
 			// The tracker lets us know when the form is clicked or loses focus
 			ToolStripManager.AppClicked += new EventHandler (ToolStripMenuTracker_AppClicked);
 			ToolStripManager.AppFocusChange += new EventHandler (ToolStripMenuTracker_AppFocusChange);
