@@ -1654,8 +1654,8 @@ public class XplatUIMine : XplatUIDriver
                 previous = hwnd.hwndbmp;
                 hwnd.hwndbmp = image;
             }
-            // the compositor only draws hwndbmp under paintlock, so the old image is no longer in use
-            previous?.Dispose();
+            if (!ReferenceEquals(previous, image))
+                previous?.Dispose();
         }
         else
         {
@@ -1785,6 +1785,11 @@ public class XplatUIMine : XplatUIDriver
                 }
 
                 PerformNCCalc(hwnd);
+
+                var border = hwnd.hwndbmpNC;
+                if (border != null && (border.Width != (int) Math.Ceiling(width * Hwnd.PaintScale) ||
+                                       border.Height != (int) Math.Ceiling(height * Hwnd.PaintScale)))
+                    DrawWindowBorder(hwnd);
             }
         }
 
@@ -2359,18 +2364,15 @@ public class XplatUIMine : XplatUIDriver
         var width = Math.Max(1, hwnd.Width);
         var height = Math.Max(1, hwnd.Height);
         SKImage image;
-        using (var surface = SKSurface.Create(new SKImageInfo(width, height, SKImageInfo.PlatformColorType,
-                   SKAlphaType.Premul)))
+        using (var surface = SKSurface.Create(new SKImageInfo((int) Math.Ceiling(width * Hwnd.PaintScale),
+                   (int) Math.Ceiling(height * Hwnd.PaintScale), SKImageInfo.PlatformColorType, SKAlphaType.Premul)))
         {
             surface.Canvas.Clear(SKColors.Transparent);
+            surface.Canvas.Scale(Hwnd.PaintScale);
             using (var g = Graphics.FromCanvas(surface.Canvas))
             {
                 var rect = new Rectangle(0, 0, hwnd.Width, hwnd.Height);
-                if (border == FormBorderStyle.Fixed3D)
-                    ControlPaint.DrawBorder3D(g, rect,
-                        hwnd.border_static ? Border3DStyle.SunkenOuter : Border3DStyle.Sunken);
-                else
-                    ControlPaint.DrawBorder(g, rect, Color.Black, ButtonBorderStyle.Solid);
+                ControlPaint.DrawBorder(g, rect, Color.FromArgb(110, 110, 110), ButtonBorderStyle.Solid);
             }
             image = surface.Snapshot();
         }
