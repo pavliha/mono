@@ -889,8 +889,11 @@ namespace System.Windows.Forms
 		}
 
 		public void PerformClick ()
-		{ 
-			this.OnClick (EventArgs.Empty); 
+		{
+			if (!Enabled || !Available)
+				return;
+			Parent?.RaiseItemClicked (this);
+			OnClick (EventArgs.Empty);
 		}
 
 		[EditorBrowsable (EditorBrowsableState.Never)]

@@ -969,7 +969,7 @@ namespace System.Windows.Forms
 			// If we're currently over an item (set in MouseMove)
 			if (mouse_currently_over != null && !(mouse_currently_over is ToolStripControlHost) && mouse_currently_over.Enabled) {
 				// Fire our ItemClicked event, but only for a left mouse click.
-				if (Capture && mea.Button == MouseButtons.Left) {
+				if (mea.Button == MouseButtons.Left) {
 					Capture = false;
 					OnItemClicked (new ToolStripItemClickedEventArgs (mouse_currently_over));
 				}
@@ -1428,6 +1428,11 @@ namespace System.Windows.Forms
 			return this;
 		}
 		
+		internal void RaiseItemClicked (ToolStripItem item)
+		{
+			OnItemClicked (new ToolStripItemClickedEventArgs (item));
+		}
+
 		internal virtual void HandleItemClick (ToolStripItem dismissingItem)
 		{
 			this.GetTopLevelToolStrip ().Dismiss (ToolStripDropDownCloseReason.ItemClicked);
