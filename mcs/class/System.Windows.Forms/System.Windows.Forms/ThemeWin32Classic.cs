@@ -2554,7 +2554,7 @@ namespace System.Windows.Forms
 			Region prev_clip = dc.Clip;
 			dc.SetClip (new Rectangle (10, 0, width, box.Font.Height), CombineMode.Exclude);
 			/* Draw group box*/
-			CPDrawBorder3D (dc, new Rectangle (0, y, box.Width, box.Height - y), Border3DStyle.Etched, Border3DSide.Left | Border3DSide.Right | Border3DSide.Top | Border3DSide.Bottom, box.BackColor);
+			dc.DrawRectangle (ResPool.GetPen (FlatThumb), 0, y, box.Width - 1, box.Height - y - 1);
 			dc.Clip = prev_clip;
 
 			/* Text */
@@ -4118,7 +4118,7 @@ namespace System.Windows.Forms
 			Rectangle client_area = ctrl.client_area;
 			
 			/* Draw border */
-			CPDrawBorder3D (dc, ctrl.ClientRectangle, Border3DStyle.SunkenOuter, Border3DSide.Left | Border3DSide.Right | Border3DSide.Top | Border3DSide.Bottom & ~Border3DSide.Middle, ColorControl);
+			dc.DrawRectangle (ResPool.GetPen (FlatThumb), 0, 0, ctrl.ClientRectangle.Width - 1, ctrl.ClientRectangle.Height - 1);
 			
 			/* Draw Blocks */
 			int draw_mode = 0;

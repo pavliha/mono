@@ -762,13 +762,7 @@ namespace System.Windows.Forms
 		#region GroupBox
 		public override void DrawGroupBox (Graphics dc, Rectangle area, GroupBox box)
 		{
-			GroupBoxRenderer.DrawGroupBox (
-				dc,
-				new Rectangle (Point.Empty, box.Size),
-				box.Text,
-				box.Font,
-				box.ForeColor == GroupBox.DefaultForeColor ? Color.Empty : box.ForeColor,
-				box.Enabled ? GroupBoxState.Normal : GroupBoxState.Disabled);
+			base.DrawGroupBox (dc, area, box);
 		}
 		#endregion
 		#region Managed window
