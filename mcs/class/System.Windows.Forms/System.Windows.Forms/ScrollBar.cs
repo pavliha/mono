@@ -1402,7 +1402,7 @@ namespace System.Windows.Forms
 	    				thumb_pos.Y = pixel;
 
 				thumb_pos.X = 0;
-				thumb_pos.Width = ThemeEngine.Current.ScrollBarButtonSize;
+				thumb_pos.Width = Width;
 				thumb_pos.Height = thumb_size;
 				new_pos = (float) (thumb_pos.Y - thumb_area.Y);
 				new_pos = new_pos / pixel_per_pos;
@@ -1420,7 +1420,7 @@ namespace System.Windows.Forms
 
 				thumb_pos.Y = 0;
 				thumb_pos.Width =  thumb_size;
-				thumb_pos.Height = ThemeEngine.Current.ScrollBarButtonSize;
+				thumb_pos.Height = Height;
 				new_pos = (float) (thumb_pos.X - thumb_area.X);
 				new_pos = new_pos / pixel_per_pos;
 

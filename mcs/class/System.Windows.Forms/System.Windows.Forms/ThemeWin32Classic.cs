@@ -2582,7 +2582,7 @@ namespace System.Windows.Forms
 		#region HScrollBar
 		public override Size HScrollBarDefaultSize {
 			get {
-				return new Size (80, this.ScrollBarButtonSize);
+				return new Size (80, 16);
 			}
 		}
 
@@ -4717,6 +4717,19 @@ namespace System.Windows.Forms
 
 		protected virtual void ScrollBar_DrawThumb(ScrollBar bar, Rectangle thumb_pos, Rectangle clip, Graphics dc)
 		{
+			if (MacLook) {
+				if (!bar.Enabled || thumb_pos.Width <= 0 || thumb_pos.Height <= 0 || !clip.IntersectsWith (thumb_pos))
+					return;
+				float thickness = Math.Min (7f, (bar.vert ? thumb_pos.Width : thumb_pos.Height) - 4f);
+				RectangleF pill = bar.vert
+					? new RectangleF (thumb_pos.X + (thumb_pos.Width - thickness) / 2f, thumb_pos.Y + 2, thickness, thumb_pos.Height - 4)
+					: new RectangleF (thumb_pos.X + 2, thumb_pos.Y + (thumb_pos.Height - thickness) / 2f, thumb_pos.Width - 4, thickness);
+				if (pill.Width <= 0 || pill.Height <= 0)
+					return;
+				dc.SmoothingMode = SmoothingMode.AntiAlias;
+				dc.FillPath (ResPool.GetSolidBrush (bar.ThumbPressed ? FlatGlyph : FlatThumb), MacRoundedRect (pill, thickness / 2f));
+				return;
+			}
 			if (bar.Enabled && thumb_pos.Width > 0 && thumb_pos.Height > 0 && clip.IntersectsWith(thumb_pos))
 				dc.FillRectangle (ResPool.GetSolidBrush (FlatThumb), bar.vert
 					? new Rectangle (thumb_pos.X + 3, thumb_pos.Y + 1, thumb_pos.Width - 6, thumb_pos.Height - 2)
@@ -4724,7 +4737,7 @@ namespace System.Windows.Forms
 		}
 
 		public override int ScrollBarButtonSize {
-			get { return 16; }
+			get { return MacLook ? 0 : 16; }
 		}
 
 		public override bool ScrollBarHasHotElementStyles {
@@ -6070,7 +6083,7 @@ namespace System.Windows.Forms
 		#region	VScrollBar
 		public override Size VScrollBarDefaultSize {
 			get {
-				return new Size (this.ScrollBarButtonSize, 80);
+				return new Size (16, 80);
 			}
 		}
 		#endregion	// VScrollBar
