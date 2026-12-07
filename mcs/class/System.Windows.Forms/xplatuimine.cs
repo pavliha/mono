@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Linq;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -1696,6 +1697,22 @@ public class XplatUIMine : XplatUIDriver
     public static Func<CommonDialog, DialogResult?> NativeDialog;
 
     public static Func<ContextMenuStrip, Point, bool> NativeContextMenu;
+
+    public static Keys HostModifiers;
+
+    public override Keys ModifierKeys => HostModifiers;
+
+    public static void SendKey(Keys key, string characters)
+    {
+        var target = FocusWindow != IntPtr.Zero ? FocusWindow : Form.ActiveForm?.Handle ?? IntPtr.Zero;
+        if (target == IntPtr.Zero)
+            return;
+
+        XplatUI.driver.PostMessage(target, Msg.WM_KEYDOWN, (IntPtr)key, (IntPtr)1);
+        (characters ?? "").ToList().ForEach(c => XplatUI.driver.PostMessage(target, Msg.WM_CHAR, (IntPtr)c, (IntPtr)1));
+        XplatUI.driver.PostMessage(target, Msg.WM_KEYUP, (IntPtr)key, unchecked((IntPtr)0xC0000001));
+        PaintPending = true;
+    }
 
     public static void SetFileNames(FileDialog dialog, string[] names) => dialog.SetFileNames(names);
 
